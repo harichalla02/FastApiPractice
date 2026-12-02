@@ -7,6 +7,11 @@ class EmployeeCreate(BaseModel):
     department: str
     salary: float
 
+class EmployeeUpdate(BaseModel):
+    name: str | None = None
+    email: str | None = None
+    department: str | None = None
+    salary: float | None = None
 
 class EmployeeResponse(EmployeeCreate):
     id: int
