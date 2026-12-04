@@ -3,11 +3,13 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas.employee import EmployeeCreate, EmployeeResponse, EmployeeUpdate
 from app.services import employee_service
+from app.core import security
 
 
 router = APIRouter(
     prefix="/employees",
-    tags=["Employees"]
+    tags=["Employees"],
+    dependencies=[Depends(security.get_current_admin)]
 )
 
 
