@@ -1,12 +1,14 @@
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 from app.models.admin import Admin
+from sqlalchemy import select
 
 
 def get_admin_by_username(db: Session, username: str):
-    return db.query(Admin).filter(
-        Admin.username == username
-    ).first()
+    stmt = select(Admin).where(Admin.username == username)
+
+    return db.execute(stmt).scalars().first()
+
 
 
 def create_admin(

@@ -1,25 +1,26 @@
 from sqlalchemy.orm import Session
 from app.models.employee import Employee
+from app.models.admin import Admin
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.exc import SQLAlchemyError
-
+from sqlalchemy import select
 
 def get_all_employees(
     db: Session,
     skip: int,
     limit: int,
-    department: str = None,
-    search: str = None,
+    department: str | None = None,
+    search: str | None = None,
     sort_by: str = "id",
     sort_order: str = "asc"
 ):
-    query = db.query(Employee)
+    stmt = select(Employee)
 
     if department:
-        query = query.filter(Employee.department == department)
+        stmt = stmt.where(Employee.department == department)
 
     if search:
-        query = query.filter(Employee.name.ilike(f"%{search}%"))
+        stmt = stmt.where(Employee.name.ilike(f"%{search}%"))
 
     sort_columns = {
         "id": Employee.id,
@@ -31,22 +32,25 @@ def get_all_employees(
     column = sort_columns.get(sort_by, Employee.id)
 
     if sort_order == "desc":
-        query = query.order_by(column.desc())
+        stmt = stmt.order_by(column.desc())
     else:
-        query = query.order_by(column.asc())
+        stmt = stmt.order_by(column.asc())
 
-    return query.order_by(Employee.id.asc()).offset(skip).limit(limit).all()
+    stmt = stmt.order_by(Employee.id.asc()).offset(skip).limit(limit)
+
+    return db.scalars(stmt).all()
 
 
 def get_employee_by_id(db: Session, id: int):
-    return db.query(Employee).filter(
-        Employee.id == id
-    ).first()
+    stmt = select(Employee).where(Employee.id == id)
+
+    return db.execute(stmt).scalars().first()
 
 def get_employee_by_email(db: Session, email: str):
-    return db.query(Employee).filter(
-        Employee.email == email
-    ).first()
+    stmt = select(Employee).where(Employee.email == email)
+
+    return db.execute(stmt).scalars().first()
+
 
 def create_employee(db: Session, employee_data: dict):
     new_employee = Employee(**employee_data)

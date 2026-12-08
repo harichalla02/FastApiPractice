@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from pwdlib import PasswordHash
 from app.core.config import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES, ACCESS_TOKEN_EXPIRE_DAYS
 from datetime import datetime, timezone, timedelta
@@ -99,9 +100,9 @@ def get_current_admin(
     except jwt.InvalidTokenError:
         raise credentials_exception
 
-    admin = db.query(Admin).filter(
-        Admin.username == username
-    ).first()
+    stmt = select(Admin).where(Admin.username == username)
+
+    admin = db.execute(stmt).scalars().first()
 
     if admin is None:
         raise credentials_exception

@@ -4,9 +4,10 @@ from app.routers import admin as admin_router
 from app.services import employee_service
 from app.models import admin as admin_model, employee
 from app.database import engine
+from app.models.base import Base
 
 
-employee.Base.metadata.create_all(bind= engine)
+Base.metadata.create_all(bind= engine)
 
 app = FastAPI()
 

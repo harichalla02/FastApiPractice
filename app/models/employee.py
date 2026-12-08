@@ -1,12 +1,11 @@
-from sqlalchemy import Column, Integer, String, Float
-from sqlalchemy.orm import declarative_base
-
-Base = declarative_base()
+from sqlalchemy import String
+from sqlalchemy.orm import Mapped, mapped_column
+from .base import Base
 
 class Employee(Base):
     __tablename__ = "employees"
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(100), nullable=False)
-    email = Column(String(150), unique=True, nullable=False)
-    department = Column(String(100), nullable=False)
-    salary = Column(Float, nullable=False)
+    id:Mapped[int] = mapped_column(primary_key=True, index=True)
+    name:Mapped[str] = mapped_column(String(100))
+    email:Mapped[str] = mapped_column(String(150), unique=True, index=True)
+    department:Mapped[str] = mapped_column(String(100))
+    salary:Mapped[float] = mapped_column()
